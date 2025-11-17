@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 IA Previsão de Preços - Carros, Casas e Dólar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 IA de Previsão de Preços</h1>
+            <p class="subtitle">Previsões inteligentes usando Machine Learning</p>
+        </header>
+
+        <!-- Abas de navegação -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="carros">🚗 Carros</button>
+            <button class="tab-btn" data-tab="casas">🏡 Casas</button>
+            <button class="tab-btn" data-tab="dolar">💵 Dólar</button>
+        </div>
+
+        <main>
+            <!-- ABA: CARROS -->
+            <div class="tab-content active" id="tab-carros">
+                <div class="form-container">
+                    <h2>Previsão de Preços de Carros</h2>
+                    <form id="formCarros" class="prediction-form">
+                        <div class="form-group">
+                            <label for="ano">📅 Ano de Fabricação</label>
+                            <input type="number" id="ano" name="ano" min="2010" max="2024" value="2020" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="km">🛣️ Quilometragem (km)</label>
+                            <input type="number" id="km" name="km" min="0" max="500000" value="50000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="marca">🏭 Marca</label>
+                            <select id="marca" name="marca" required>
+                                <option value="">Selecione uma marca</option>
+                                {% for marca in marcas %}
+                                <option value="{{ marca }}">{{ marca }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modelo">🚙 Modelo</label>
+                            <select id="modelo" name="modelo" required disabled>
+                                <option value="">Primeiro selecione uma marca</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="motor">⚙️ Motor (litros)</label>
+                            <select id="motor" name="motor" required>
+                                <option value="1.0">1.0</option>
+                                <option value="1.4">1.4</option>
+                                <option value="1.6" selected>1.6</option>
+                                <option value="1.8">1.8</option>
+                                <option value="2.0">2.0</option>
+                                <option value="2.4">2.4</option>
+                                <option value="3.0">3.0</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-predict">
+                            <span class="btn-text">🔮 Prever Preço</span>
+                            <span class="btn-loading" style="display: none;">⏳ Processando...</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ABA: CASAS -->
+            <div class="tab-content" id="tab-casas">
+                <div class="form-container">
+                    <h2>Previsão de Preços de Casas</h2>
+                    <form id="formCasas" class="prediction-form">
+                        <div class="form-group">
+                            <label for="tamanho">📐 Tamanho (m²)</label>
+                            <input type="number" id="tamanho" name="tamanho" min="40" max="500" value="100" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quartos">🛏️ Número de Quartos</label>
+                            <input type="number" id="quartos" name="quartos" min="1" max="6" value="3" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="localizacao">📍 Localização</label>
+                            <select id="localizacao" name="localizacao" required>
+                                <option value="">Selecione uma cidade</option>
+                                {% for local in localizacoes %}
+                                <option value="{{ local }}">{{ local }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idade">⏰ Idade do Imóvel (anos)</label>
+                            <input type="number" id="idade" name="idade" min="0" max="50" value="10" required>
+                        </div>
+
+                        <button type="submit" class="btn-predict">
+                            <span class="btn-text">🔮 Prever Preço</span>
+                            <span class="btn-loading" style="display: none;">⏳ Processando...</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ABA: DÓLAR -->
+            <div class="tab-content" id="tab-dolar">
+                <div class="form-container">
+                    <h2>Previsão do Dólar</h2>
+                    <form id="formDolar" class="prediction-form">
+                        <div class="form-group">
+                            <label for="preco_historico">💵 Preço Histórico (R$)</label>
+                            <input type="number" id="preco_historico" name="preco_historico" min="4.0" max="7.0" value="5.20" step="0.0001" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="variacao_7d">📊 Variação dos Últimos 7 Dias (%)</label>
+                            <input type="number" id="variacao_7d" name="variacao_7d" min="-10" max="10" value="0.5" step="0.01" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="volume">📈 Volume de Negociação</label>
+                            <input type="number" id="volume" name="volume" min="1000000" max="10000000" value="3000000" step="1000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selic">🏦 Taxa Selic (%)</label>
+                            <input type="number" id="selic" name="selic" min="8" max="16" value="12.0" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inflacao">📉 Inflação (%)</label>
+                            <input type="number" id="inflacao" name="inflacao" min="3" max="10" value="5.0" step="0.1" required>
+                        </div>
+
+                        <button type="submit" class="btn-predict">
+                            <span class="btn-text">🔮 Prever Dólar</span>
+                            <span class="btn-loading" style="display: none;">⏳ Processando...</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Resultado -->
+            <div id="result" class="result-container" style="display: none;">
+                <div class="result-card">
+                    <h2>💰 Preço Estimado</h2>
+                    <div class="price-display" id="priceDisplay"></div>
+                    <p class="result-note">* Valor estimado baseado em Machine Learning</p>
+                </div>
+            </div>
+
+            <!-- Erro -->
+            <div id="error" class="error-container" style="display: none;">
+                <div class="error-card">
+                    <h3>❌ Erro</h3>
+                    <p id="errorMessage"></p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+         
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
